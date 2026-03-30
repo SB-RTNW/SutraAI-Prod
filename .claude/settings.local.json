@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell -Command \"Get-NetTCPConnection -LocalPort 3000,3443 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess | Sort-Object -Unique | ForEach-Object { Stop-Process -Id $_-Force -ErrorAction SilentlyContinue }\")",
+      "Bash(netstat -ano)",
+      "Bash(xargs -I{} powershell -Command 'Stop-Process -Id {} -Force -ErrorAction SilentlyContinue')",
+      "Bash(git remote:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}

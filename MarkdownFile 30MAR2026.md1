@@ -1,0 +1,355 @@
+# Sutra AI — Project Handoff Document
+## Session Summary | March 2026
+
+---
+
+## What Was Built
+
+**Project Sutra — The Global Life Navigator** is a full-stack AI-driven life guidance platform built for Ride The Next Wave (RTNW). It evolved from a conference demo called "The Palmist" into a production-ready application combining three ancient sciences into a modern, jargon-free experience.
+
+---
+
+## Project Structure
+
+```
+C:\SutraAI\
+├── sutra\                          ← Python / Streamlit demo (investor pitch)
+│   ├── app.py                      ← Main Streamlit app (RTNW theme)
+│   ├── agent\
+│   │   ├── graph.py                ← LangGraph 9-node pipeline
+│   │   ├── nodes.py                ← All agent node functions
+│   │   ├── prompts.py              ← All Claude prompts (palm, season, fortune, etc.)
+│   │   └── state.py               ← SutraState TypedDict schema
+│   ├── tools\
+│   │   ├── ephemeris.py            ← Swiss Ephemeris (Lahiri ayanamsa) + geocoding
+│   │   └── demo_data.py            ← Pre-loaded demo reading (Alex Chen persona)
+│   ├── requirements.txt
+│   └── .env.example
+│
+└── sutra-nextjs\                   ← Next.js 14 mobile-first production app
+    ├── app\
+    │   ├── page.tsx                ← Main app (5-step onboarding + reading + chatbot)
+    │   ├── layout.tsx              ← Root layout with AuthProvider + mobile meta
+    │   ├── globals.css             ← Mobile-first RTNW theme (pure CSS, no @apply opacity)
+    │   ├── auth\signin\page.tsx    ← Google sign-in page
+    │   └── api\
+    │       ├── auth\[...nextauth]\ ← Google OAuth (NextAuth v4.24.7)
+    │       ├── reading\route.ts    ← Full 8-step Sutradhar pipeline
+    │       └── chat\route.ts       ← Sutradhar chatbot endpoint
+    ├── components\
+    │   ├── auth-provider.tsx       ← NextAuth session wrapper
+    │   └── ui.tsx                  ← All reusable UI components (mobile-first)
+    ├── lib\
+    │   ├── types.ts                ← TypeScript types (includes FortuneOutlook)
+    │   └── demo-data.ts            ← Pre-built demo reading
+    ├── proxy.ts                    ← Next.js 15 proxy (replaces middleware.ts)
+    ├── next.config.js              ← remotePatterns + turbopack root + security headers
+    ├── tailwind.config.js          ← RTNW colors (navy, teal, amber)
+    ├── vercel.json                 ← Production HTTPS config
+    └── local-https.js              ← Local HTTPS dev server (port 3443)
+```
+
+---
+
+## The Three Pillars
+
+| Pillar | Label in App | Technology |
+|---|---|---|
+| Palmistry | Read Your Hand | Claude Vision + Kiro/Cheiro framework |
+| Astrology | Read the Stars | pyswisseph (Lahiri ayanamsa, Vedic sidereal) |
+| Energy | Check Your Energy | 3-question sentiment scoring |
+
+---
+
+## Agent Pipeline (LangGraph — 9 nodes)
+
+```
+analyse_dominant_palm
+    ↓
+analyse_nondominant_palm  ← optional (skips gracefully if no image)
+    ↓
+compute_growth_delta      ← works with 1 or 2 hands
+    ↓
+calculate_life_season     ← Swiss Ephemeris + Claude interpretation
+    ↓
+calculate_guna_state      ← pure math, no LLM call
+    ↓
+synthesise_reading        ← Sandwich Method (Observation, Caution, Reset)
+    ↓
+generate_antidote         ← Vastu + Ayurveda + Behaviour
+    ↓
+generate_fortune          ← Tomorrow + Next 7 Days outlook
+    ↓
+[END]
+```
+
+---
+
+## Key Design Decisions
+
+### Language
+- All Sanskrit replaced with plain English
+- Tamas / Rajas / Sattva → Low Energy / High Drive / In the Zone
+- Dasha → Life Chapter
+- No em dashes anywhere in UI or prompts
+
+### Colors — RTNW Theme
+
+```css
+--navy:        #0A1628  (background)
+--navy-mid:    #112240  (cards)
+--teal:        #00B4D8  (primary accent)
+--teal-light:  #90E0EF  (labels, highlights)
+--teal-sky:    #0077B6  (gradients, hover)
+--amber:       #F4A261  (caution, warnings)
+--white:       #F0F8FF  (text)
+```
+
+**Pending decision:** Upgrade to RTNW Cobalt Blue palette:
+- `#00B4D8` → `#4A7CF5`
+- `#90E0EF` → `#93B8FB`
+- `#0077B6` → `#2D5BD4`
+
+### Tailwind Opacity Modifiers
+Tailwind cannot use `/20` opacity syntax with custom hex colors. All opacity values use Tailwind arbitrary syntax: `bg-[rgba(0,180,216,0.2)]` or plain CSS `rgba()` in `globals.css`. Never use `@apply` with opacity modifiers on custom colors.
+
+### Authentication
+- Dev mode: auth gate bypassed completely (`process.env.NODE_ENV === 'development'`)
+- Production: Google OAuth via NextAuth v4 (pinned to 4.24.7 with `--legacy-peer-deps`)
+- `@auth/core` must be pinned to `0.34.3` to avoid peer dependency conflicts
+
+---
+
+## Running Locally
+
+### Python / Streamlit (Windows)
+```powershell
+cd C:\SutraAI\sutra
+pip install -r requirements.txt
+pip install pyswisseph
+copy .env.example .env
+# Add ANTHROPIC_API_KEY to .env
+streamlit run app.py
+# Opens at http://localhost:8501
+```
+
+### Next.js (Windows)
+```powershell
+cd C:\SutraAI\sutra-nextjs
+npm install --legacy-peer-deps
+copy .env.local.example .env.local
+# Add keys to .env.local
+npm run dev
+# Opens at http://localhost:3000
+```
+
+### Next.js (Mac)
+```bash
+cd ~/SutraAI/sutra-nextjs
+npm install --legacy-peer-deps
+cp .env.local.example .env.local
+# Add keys to .env.local
+npm run dev
+# Opens at http://localhost:3000
+```
+
+### Mac Python — Virtual Environment Required
+```bash
+cd ~/SutraAI/sutra
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip install pyswisseph
+```
+
+---
+
+## Environment Variables
+
+### `.env.local` (Next.js)
+```
+ANTHROPIC_API_KEY=sk-ant-...
+NEXTAUTH_SECRET=random_32_char_string
+NEXTAUTH_URL=http://localhost:3000
+GOOGLE_CLIENT_ID=your_client_id
+GOOGLE_CLIENT_SECRET=your_client_secret
+```
+
+### `.env` (Streamlit)
+```
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+### Generate NEXTAUTH_SECRET (PowerShell)
+```powershell
+[Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+```
+
+---
+
+## Known Issues and Fixes
+
+### Issue: `middleware.ts` parse error
+**Error:** `Expected ',', got ')'` at matcher regex
+**Fix:** Delete `middleware.ts`, use `proxy.ts` with correct export:
+```typescript
+export default function proxy(request: NextRequest) { ... }
+export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'] }
+```
+
+### Issue: `GunaState.SATTVA` leaking to UI
+**Fix:** `calculate_guna_state` node now stores plain strings: `"Low Energy"`, `"High Drive"`, `"In the Zone"`. Never stores enum objects.
+
+### Issue: Non-dominant palm API 400 error
+**Fix:** `analyse_nondominant_palm` node checks for `None` first and skips the Claude Vision call gracefully.
+
+### Issue: npm peer dependency conflict (next-auth + @auth/core)
+**Fix:** `npm install --legacy-peer-deps` — always use this flag for this project.
+
+### Issue: `images.domains` deprecated warning
+**Fix:** Use `images.remotePatterns` in `next.config.js` instead.
+
+### Issue: `middleware` deprecated warning (Next.js 15)
+**Fix:** Rename `middleware.ts` to `proxy.ts` and export `default function proxy(...)`.
+
+### Issue: Mac "externally managed environment"
+**Fix:** Use `python3 -m venv .venv && source .venv/bin/activate` before pip installs.
+
+### Issue: `claude` command not found (Windows)
+**Fix:** `$env:PATH += ";C:\Users\sbhor\AppData\Roaming\npm"` then restart PowerShell.
+
+---
+
+## Claude Code Setup (Windows)
+
+```powershell
+# Fix PATH
+$env:PATH += ";C:\Users\sbhor\AppData\Roaming\npm"
+
+# Start session
+cd C:\SutraAI
+claude
+```
+
+Save to `startclaudecodeSession.ps1`:
+```powershell
+$env:PATH += ";C:\Users\sbhor\AppData\Roaming\npm"
+Set-Location C:\SutraAI
+claude
+```
+
+---
+
+## GitHub Repository
+
+**Repo:** https://github.com/SB-RTNW/SutraAI
+
+**Status as of this session:** The `main` branch has only the initial README commit. The full working codebase from `C:\SutraAI` has not been pushed yet.
+
+**To push from Windows:**
+```powershell
+cd C:\SutraAI\sutra-nextjs
+git init
+git add .
+git commit -m "Sutra v1.0 — working build"
+git branch -M main
+git remote add origin https://github.com/SB-RTNW/SutraAI.git
+git pull origin main --allow-unrelated-histories
+git push -u origin main --force
+```
+
+---
+
+## HTTPS Setup (Production)
+
+### Local HTTPS (camera + OAuth)
+```powershell
+winget install FiloSottile.mkcert
+mkcert -install
+cd C:\SutraAI\sutra-nextjs
+mkdir certificates
+cd certificates
+mkcert localhost 127.0.0.1 ::1
+# Rename: localhost+2.pem → localhost.pem, localhost+2-key.pem → localhost-key.pem
+cd ..
+# Update .env.local: NEXTAUTH_URL=https://localhost:3443
+node local-https.js
+# Opens at https://localhost:3443
+```
+
+### Production (Vercel)
+```bash
+vercel deploy --prod
+# Add all env vars in Vercel dashboard
+# NEXTAUTH_URL=https://your-domain.com
+```
+
+---
+
+## Google OAuth Setup
+
+1. Go to console.cloud.google.com
+2. Create credentials: OAuth 2.0 Web Application
+3. Authorised origins: `https://localhost:3443`, `https://your-domain.com`
+4. Redirect URIs: `https://localhost:3443/api/auth/callback/google`, `https://your-domain.com/api/auth/callback/google`
+5. Copy Client ID and Secret to `.env.local`
+
+**Project used:** `gen-lang-client-0887009351` (Measure Gemini Usage)
+**Status:** OAuth consent screen not yet configured — needs "Get started" flow completed.
+
+---
+
+## Features Completed This Session
+
+| Feature | Status |
+|---|---|
+| Design Sprint (5-day) | Complete |
+| Python / Streamlit prototype | Complete, running on Windows |
+| Kiro palm analysis (Claude Vision) | Complete |
+| Vedic astrology (Swiss Ephemeris, Lahiri) | Complete with real pyswisseph |
+| Energy check-in (3-question) | Complete |
+| Sandwich Method synthesis | Complete |
+| Daily Antidote (Vastu + Ayurveda + Behaviour) | Complete |
+| Fortune Outlook (tomorrow + next 7 days) | Complete |
+| Sutradhar chatbot | Complete |
+| Demo mode (pre-loaded reading) | Complete |
+| RTNW color theme | Complete |
+| Plain English labels (no Sanskrit/jargon) | Complete |
+| Next.js mobile-first app | Complete |
+| Google OAuth (NextAuth v4) | Wired, needs Google credentials |
+| HTTPS enforcement | Complete (middleware + headers) |
+| Mobile-first responsive design | Complete |
+| Camera capture | Complete (file + camera tabs) |
+| Optional second hand scan | Complete |
+| Growth delta (Innate vs Earned) | Complete |
+| Investor demo mode | Complete |
+
+---
+
+## Next Session Priorities
+
+1. **Push working Windows code to GitHub** — so Mac and future Claude Code sessions have the latest
+2. **Complete Google OAuth** — finish consent screen setup in Google Cloud Console
+3. **Apply RTNW cobalt blue palette** — upgrade from teal to `#4A7CF5` primary
+4. **Deploy to Vercel** — production URL for investor demos on any device
+5. **Test on iPhone** — verify camera capture, mobile layout, safe area insets
+6. **Add user reading history** — save past readings per user account
+
+---
+
+## Models Used
+
+- **Claude claude-opus-4-6** — palm analysis, life season, synthesis, antidote, fortune, chatbot
+- **Claude Vision** — palm image analysis (both Streamlit and Next.js pipelines)
+- **Swiss Ephemeris** — planetary positions via `pyswisseph` (Lahiri ayanamsa)
+
+---
+
+## Key Contacts / Resources
+
+- **GitHub:** https://github.com/SB-RTNW/SutraAI
+- **Brand:** Ride The Next Wave (RTNW)
+- **Local path (Windows):** `C:\SutraAI`
+- **Local path (Mac):** `/Users/shaileshbhor/projects/SutraAI`
+- **Claude Code version:** 2.1.86
+- **Node version:** check with `node --version`

@@ -1,0 +1,14 @@
+anthropic>=0.40.0
+langchain>=0.3.0
+langchain-anthropic>=0.3.0
+langgraph>=0.2.0
+streamlit>=1.40.0
+python-dotenv>=1.0.0
+Pillow>=10.0.0
+geopy>=2.4.0
+
+# Optional: Real ephemeris calculations (highly recommended for production)
+# pyswisseph>=2.10.0
+
+# Uncomment for production ephemeris:
+# pyswisseph>=2.10.0

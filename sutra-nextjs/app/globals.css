@@ -1,0 +1,385 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── RTNW Design Tokens ───────────────────────────────────────── */
+:root {
+  --navy:         #0A1628;
+  --navy-mid:     #112240;
+  --teal:         #4A7CF5;
+  --teal-light:   #93B8FB;
+  --teal-sky:     #2D5BD4;
+  --amber:        #F4A261;
+  --amber-light:  #FFCBA4;
+  --white:        #F0F8FF;
+  --border:       rgba(74, 124, 245, 0.2);
+  --text-soft:    rgba(240, 248, 255, 0.6);
+  --safe-bottom:  env(safe-area-inset-bottom, 0px);
+  --safe-top:     env(safe-area-inset-top, 0px);
+}
+
+/* ── Base ─────────────────────────────────────────────────────── */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--navy);
+  color: var(--white);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+}
+
+/* ── Safe area padding ────────────────────────────────────────── */
+.pb-safe { padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px)); }
+.pt-safe { padding-top: max(1rem, env(safe-area-inset-top, 0px)); }
+
+/* ── Scrollbar ────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(74, 124, 245, 0.25); border-radius: 2px; }
+
+/* ── Tap highlight ────────────────────────────────────────────── */
+* { -webkit-tap-highlight-color: rgba(74, 124, 245, 0.1); }
+
+/* ── Typography ───────────────────────────────────────────────── */
+.font-serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+
+/* ── Vedic divider ────────────────────────────────────────────── */
+.vedic-divider {
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--teal), transparent);
+  margin: 0 auto;
+}
+
+/* ── Step dots ────────────────────────────────────────────────── */
+.step-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: rgba(74, 124, 245, 0.2);
+  transition: all 0.3s;
+}
+.step-dot.active {
+  width: 1rem;
+  background: var(--teal);
+  box-shadow: 0 0 8px rgba(74, 124, 245, 0.5);
+}
+.step-dot.done {
+  background: var(--teal-light);
+}
+
+/* ── Sutradhar message ────────────────────────────────────────── */
+.sutradhar-msg {
+  background: rgba(74, 124, 245, 0.07);
+  border: 1px solid rgba(74, 124, 245, 0.18);
+  border-left: 3px solid var(--teal);
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 0.875rem 1rem;
+  margin-bottom: 1.25rem;
+  color: rgba(240, 248, 255, 0.82);
+  line-height: 1.75;
+  font-size: 0.875rem;
+}
+
+/* ── Reading panels ───────────────────────────────────────────── */
+.reading-observation {
+  background: rgba(74, 124, 245, 0.06);
+  border-left: 3px solid var(--teal);
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
+  color: rgba(240, 248, 255, 0.85);
+  line-height: 1.8;
+  font-size: 0.875rem;
+  font-style: italic;
+}
+.reading-caution {
+  background: rgba(244, 162, 97, 0.07);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
+  color: rgba(240, 248, 255, 0.85);
+  line-height: 1.8;
+  font-size: 0.875rem;
+}
+.reading-reset {
+  background: rgba(147, 184, 251, 0.06);
+  border-left: 3px solid var(--teal-light);
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
+  color: rgba(240, 248, 255, 0.85);
+  line-height: 1.8;
+  font-size: 0.875rem;
+}
+
+/* ── Cards ────────────────────────────────────────────────────── */
+.sutra-card {
+  background: rgba(17, 34, 64, 0.85);
+  border: 1px solid rgba(74, 124, 245, 0.15);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  backdrop-filter: blur(12px);
+}
+
+/* ── Antidote tier ────────────────────────────────────────────── */
+.antidote-tier {
+  background: rgba(17, 34, 64, 0.85);
+  border: 1px solid rgba(74, 124, 245, 0.12);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+}
+
+/* ── Guna bars ────────────────────────────────────────────────── */
+.guna-bar-track {
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: rgba(74, 124, 245, 0.12);
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+.guna-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.9s ease;
+}
+
+/* ── Season badge ─────────────────────────────────────────────── */
+.season-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(74, 124, 245, 0.1);
+  border: 1px solid rgba(74, 124, 245, 0.2);
+  color: var(--white);
+  padding: 0.375rem 1rem;
+  border-radius: 9999px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.875rem;
+}
+
+/* ── Friction pills ───────────────────────────────────────────── */
+.friction-low {
+  background: rgba(74, 124, 245, 0.1);
+  color: var(--teal-light);
+  font-size: 0.625rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+}
+.friction-medium {
+  background: rgba(244, 162, 97, 0.12);
+  color: var(--amber);
+  font-size: 0.625rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+}
+.friction-high {
+  background: rgba(244, 162, 97, 0.18);
+  color: var(--amber);
+  font-size: 0.625rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+}
+
+/* ── Tag pills ────────────────────────────────────────────────── */
+.tag-pill {
+  background: rgba(74, 124, 245, 0.1);
+  border: 1px solid rgba(74, 124, 245, 0.15);
+  color: var(--teal-light);
+  font-size: 0.625rem;
+  letter-spacing: 0.05em;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────── */
+.btn-primary {
+  background: linear-gradient(135deg, var(--teal), var(--teal-sky));
+  color: white;
+  font-weight: 600;
+  padding: 0.875rem 1.5rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.03em;
+  transition: all 0.2s;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(74, 124, 245, 0.25);
+  cursor: pointer;
+  border: none;
+  width: 100%;
+  text-align: center;
+}
+.btn-primary:not(:disabled):hover {
+  background: linear-gradient(135deg, var(--amber), #E76F51);
+  box-shadow: 0 4px 20px rgba(244, 162, 97, 0.35);
+  transform: translateY(-1px);
+}
+.btn-primary:active { transform: scale(0.97); }
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-ghost {
+  color: rgba(240, 248, 255, 0.5);
+  padding: 0.875rem 1.25rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  transition: all 0.2s;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+.btn-ghost:hover {
+  color: var(--white);
+  background: rgba(74, 124, 245, 0.06);
+}
+.btn-ghost:active { transform: scale(0.97); }
+
+/* ── Form inputs ──────────────────────────────────────────────── */
+.input-field {
+  width: 100%;
+  background: rgba(17, 34, 64, 0.85);
+  border: 1px solid rgba(74, 124, 245, 0.15);
+  border-radius: 0.75rem;
+  padding: 0.875rem 1rem;
+  color: var(--white);
+  font-size: 16px; /* prevents iOS zoom */
+  min-height: 48px;
+  transition: border-color 0.2s;
+  outline: none;
+}
+.input-field::placeholder { color: rgba(240, 248, 255, 0.2); }
+.input-field:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px rgba(74, 124, 245, 0.15);
+}
+
+/* ── Upload zone ──────────────────────────────────────────────── */
+.upload-zone {
+  border: 2px dashed rgba(74, 124, 245, 0.2);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.upload-zone:hover {
+  border-color: var(--teal);
+  background: rgba(74, 124, 245, 0.04);
+}
+.upload-zone.has-image {
+  border-style: solid;
+  border-color: rgba(147, 184, 251, 0.3);
+  background: rgba(74, 124, 245, 0.04);
+}
+
+/* ── Loading spinner ──────────────────────────────────────────── */
+.sutra-spinner {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid rgba(74, 124, 245, 0.15);
+  border-top-color: var(--teal);
+  border-radius: 50%;
+  animation: spin 2s linear infinite;
+  margin: 0 auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Palm lines ───────────────────────────────────────────────── */
+.palm-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(74, 124, 245, 0.08);
+}
+.palm-line:last-child { border-bottom: none; }
+
+/* ── Quality badges ───────────────────────────────────────────── */
+.quality-strong {
+  background: rgba(74, 124, 245, 0.15);
+  color: var(--teal-light);
+  font-size: 0.625rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.quality-moderate {
+  background: rgba(244, 162, 97, 0.15);
+  color: var(--amber-light);
+  font-size: 0.625rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.quality-faint {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(240, 248, 255, 0.4);
+  font-size: 0.625rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.quality-absent {
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(240, 248, 255, 0.25);
+  font-size: 0.625rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── Mantra box ───────────────────────────────────────────────── */
+.mantra-box {
+  background: linear-gradient(135deg, rgba(74,124,245,0.12), rgba(74,124,245,0.05));
+  border: 1px solid rgba(74, 124, 245, 0.2);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  text-align: center;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--teal-light);
+  font-size: 1.125rem;
+  font-style: italic;
+}
+
+/* ── Responsive ───────────────────────────────────────────────── */
+@media (max-width: 390px) {
+  .block-container { padding: 1rem; }
+}
+
+@media (prefers-color-scheme: light) {
+  :root { color-scheme: dark; }
+}
